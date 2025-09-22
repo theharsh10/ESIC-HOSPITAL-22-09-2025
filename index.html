@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESIC Pune Hospital Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-content">
+                <div class="hospital-info">
+                    <h1>Dhanwantari Hospital (ESIC Pune)</h1>
+                    <div class="live-clock" id="liveClock"></div>
+                </div>
+                <div class="header-stats">
+                    <div class="stat-item">
+                        <span class="stat-value">350</span>
+                        <span class="stat-label">Total Beds</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">280</span>
+                        <span class="stat-label">Total Staff</span>
+                    </div>
+                    <div class="last-updated">
+                        Last Updated: <span id="lastUpdated"></span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tab-navigation">
+            <button class="tab-btn active" data-tab="overview">Overview</button>
+            <button class="tab-btn" data-tab="opd">OPD Services</button>
+            <button class="tab-btn" data-tab="ipd">IPD Services</button>
+            <button class="tab-btn" data-tab="icu">ICU Services</button>
+            <button class="tab-btn" data-tab="lab">Laboratory Services</button>
+            <button class="tab-btn" data-tab="referral">Referral Services</button>
+            <button class="tab-btn" data-tab="alerts">Alerts & Notifications</button>
+            <button class="tab-btn" data-tab="admin">Admin & Data Management</button>
+        </nav>
+
+        <!-- Common Filters -->
+        <div class="filters-section">
+            <div class="filter-group">
+                <select class="form-control filter-select" id="timePeriod">
+                    <option value="day">Day</option>
+                    <option value="week">Week</option>
+                    <option value="month" selected>Month</option>
+                    <option value="quarter">Quarter</option>
+                    <option value="year">Year</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <select class="form-control filter-select" id="specialization">
+                    <option value="all">All Specializations</option>
+                    <option value="general">General Medicine</option>
+                    <option value="surgery">Surgery</option>
+                    <option value="pediatrics">Pediatrics</option>
+                    <option value="gynecology">Gynecology</option>
+                    <option value="orthopedics">Orthopedics</option>
+                    <option value="cardiology">Cardiology</option>
+                    <option value="neurology">Neurology</option>
+                    <option value="emergency">Emergency</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <input type="date" class="form-control filter-date" id="dateFrom">
+            </div>
+            <div class="filter-group">
+                <input type="date" class="form-control filter-date" id="dateTo">
+            </div>
+            <div class="filter-group">
+                <select class="form-control filter-select" id="city">
+                    <option value="pune">Pune</option>
+                    <option value="mumbai">Mumbai</option>
+                    <option value="nagpur">Nagpur</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <select class="form-control filter-select" id="hospitalType">
+                    <option value="esic">ESIC Hospital</option>
+                    <option value="government">Government</option>
+                    <option value="private">Private</option>
+                </select>
+            </div>
+            <button class="btn btn--primary" onclick="applyFilters()">Apply Filters</button>
+            <button class="btn btn--secondary" onclick="exportData()">Export Data</button>
+        </div>
+
+        <!-- Tab Content -->
+        <main class="tab-content-container">
+            <!-- Overview Tab -->
+            <div class="tab-content active" id="overview">
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h3>Total OPD Check-ins</h3>
+                        <div class="metric-value">1,250</div>
+                        <div class="metric-trend positive">↗ +12%</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>New Registrations</h3>
+                        <div class="metric-value">180</div>
+                        <div class="metric-trend positive">↗ +8%</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Online Prescriptions</h3>
+                        <div class="metric-value">950</div>
+                        <div class="metric-trend positive">↗ +15%</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Drug Dispenses</h3>
+                        <div class="metric-value">890</div>
+                        <div class="metric-trend positive">↗ +10%</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Emergency Cases</h3>
+                        <div class="metric-value">65</div>
+                        <div class="metric-trend negative">↘ -5%</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Immunizations</h3>
+                        <div class="metric-value">85</div>
+                        <div class="metric-trend positive">↗ +7%</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>ANC Women</h3>
+                        <div class="metric-value">120</div>
+                        <div class="metric-trend positive">↗ +3%</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>PNC Women</h3>
+                        <div class="metric-value">45</div>
+                        <div class="metric-trend positive">↗ +2%</div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h4>Monthly Patient Footfall Trends</h4>
+                        <canvas id="footfallTrendsChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h4>Admissions & Discharges Trends</h4>
+                        <canvas id="admissionsDischargesChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h4>Bed Availability by Ward</h4>
+                        <canvas id="bedAvailabilityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OPD Services Tab -->
+            <div class="tab-content" id="opd">
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h3>Total Check-ins</h3>
+                        <div class="metric-value">1,250</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>New Registrations</h3>
+                        <div class="metric-value">180</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Online Prescriptions</h3>
+                        <div class="metric-value">950</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Drug Dispenses</h3>
+                        <div class="metric-value">890</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Emergency Cases</h3>
+                        <div class="metric-value">65</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>ANC Check-ups</h3>
+                        <div class="metric-value">85</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>PNC Check-ups</h3>
+                        <div class="metric-value">35</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Immunizations</h3>
+                        <div class="metric-value">85</div>
+                    </div>
+                </div>
+                
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h4>OPD Trends (Line Chart)</h4>
+                        <canvas id="opdTrendsChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h4>Check-ins by Specialization (Bar Graph)</h4>
+                        <canvas id="opdSpecializationChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- IPD Services Tab -->
+            <div class="tab-content" id="ipd">
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h3>Total Admitted</h3>
+                        <div class="metric-value">275</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>ESIC Patients</h3>
+                        <div class="metric-value">180</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>PMJAY Patients</h3>
+                        <div class="metric-value">95</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Normal Deliveries</h3>
+                        <div class="metric-value">18</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>C-Section Deliveries</h3>
+                        <div class="metric-value">12</div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h4>Admissions by Ward</h4>
+                        <canvas id="ipdAdmissionsChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h4>Surgery Types (Bar Graph)</h4>
+                        <canvas id="surgeryTypesChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h4>Bed Occupancy by Ward</h4>
+                        <canvas id="ipdBedOccupancyChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h4>Admissions & Discharges Trend</h4>
+                        <canvas id="ipdTrendsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ICU Services Tab -->
+            <div class="tab-content" id="icu">
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h3>Total ICU Admitted</h3>
+                        <div class="metric-value">25</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>ESIC Patients</h3>
+                        <div class="metric-value">15</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>PMJAY Patients</h3>
+                        <div class="metric-value">10</div>
+                    </div>
+                </div>
+
+                <div class="icu-triage-section">
+                    <h3>ICU Triage Classification (SOFA Score)</h3>
+                    <div class="triage-grid">
+                        <div class="triage-card blue">
+                            <div class="triage-number">1</div>
+                            <h4>Blue (SOFA 0-6)</h4>
+                            <div class="triage-count">8 patients</div>
+                        </div>
+                        <div class="triage-card red">
+                            <div class="triage-number">2</div>
+                            <h4>Red (SOFA 7-12)</h4>
+                            <div class="triage-count">10 patients</div>
+                        </div>
+                        <div class="triage-card yellow">
+                            <div class="triage-number">3</div>
+                            <h4>Yellow (SOFA 13-18)</h4>
+                            <div class="triage-count">5 patients</div>
+                        </div>
+                        <div class="triage-card green">
+                            <div class="triage-number">4</div>
+                            <h4>Green (SOFA >18)</h4>
+                            <div class="triage-count">2 patients</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h4>ICU Bed Occupancy & Availability (Bar Graph)</h4>
+                        <canvas id="icuBedChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h4>Outcome Tracking</h4>
+                        <canvas id="icuOutcomesChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h4>Two-Month Weekly ICU Trends</h4>
+                        <canvas id="icuWeeklyTrendsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Laboratory Services Tab -->
+            <div class="tab-content" id="lab">
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h3>Total Tests</h3>
+                        <div class="metric-value">1,250</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Total Dispatched</h3>
+                        <div class="metric-value">1,180</div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h4>Samples Collected & Dispatched by Specialization</h4>
+                        <canvas id="labSamplesChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h4>Positive Cases (Bar Graph)</h4>
+                        <canvas id="labPositiveCasesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Referral Services Tab -->
+            <div class="tab-content" id="referral">
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h3>Total Referrals</h3>
+                        <div class="metric-value">63</div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h4>Referrals by Facility Type</h4>
+                        <canvas id="referralFacilityChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h4>Monthly Referral Trends</h4>
+                        <canvas id="referralTrendsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts & Notifications Tab -->
+            <div class="tab-content" id="alerts">
+                <div class="calculation-methodology">
+                    <h3>Calculation Methodology</h3>
+                    <div class="methodology-grid">
+                        <div class="methodology-item">
+                            <strong>Bed Occupancy %:</strong> (Occupied Beds / Total Beds) × 100
+                        </div>
+                        <div class="methodology-item">
+                            <strong>SOFA Score:</strong> Blue (0-6), Red (7-12), Yellow (13-18), Green (>18)
+                        </div>
+                        <div class="methodology-item">
+                            <strong>Positivity Rate:</strong> (Positive Cases / Total Tests) × 100
+                        </div>
+                        <div class="methodology-item">
+                            <strong>Referral Rate:</strong> (Total Referrals / Total Admissions) × 100
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alerts-container">
+                    <h3>Active Alerts & Notifications</h3>
+                    <div class="alerts-list" id="alertsList">
+                        <!-- Alerts will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <div class="actionable-insights">
+                    <h3>Actionable Insights</h3>
+                    <div class="insights-list">
+                        <div class="insight-item">
+                            <h4>ICU Capacity Management</h4>
+                            <p>Monitor ICU occupancy closely and prepare additional beds if occupancy exceeds 80%</p>
+                            <button class="btn btn--sm btn--primary">Assign Task</button>
+                        </div>
+                        <div class="insight-item">
+                            <h4>Laboratory Efficiency</h4>
+                            <p>Reduce sample dispatch time by optimizing workflow during peak hours</p>
+                            <button class="btn btn--sm btn--primary">Assign Task</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin & Data Management Tab -->
+            <div class="tab-content" id="admin">
+                <div class="admin-sections">
+                    <div class="facility-master">
+                        <h3>Facility Master</h3>
+                        <div class="admin-grid">
+                            <div class="admin-card">
+                                <h4>Departments (9)</h4>
+                                <ul>
+                                    <li>General Medicine</li>
+                                    <li>Surgery</li>
+                                    <li>Pediatrics</li>
+                                    <li>Gynecology</li>
+                                    <li>Orthopedics</li>
+                                    <li>Cardiology</li>
+                                    <li>Neurology</li>
+                                    <li>ICU</li>
+                                    <li>Emergency</li>
+                                </ul>
+                            </div>
+                            <div class="admin-card">
+                                <h4>Ward Classification</h4>
+                                <ul>
+                                    <li>Male Ward (80 beds)</li>
+                                    <li>Female Ward (90 beds)</li>
+                                    <li>Pediatric Ward (30 beds)</li>
+                                    <li>ICU (25 beds)</li>
+                                </ul>
+                            </div>
+                            <div class="admin-card">
+                                <h4>Staff Roster</h4>
+                                <ul>
+                                    <li>Doctors: 45</li>
+                                    <li>Nurses: 120</li>
+                                    <li>Technicians: 35</li>
+                                    <li>Support Staff: 80</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-targets">
+                        <h3>KPI Targets vs Achievement</h3>
+                        <div class="chart-container">
+                            <canvas id="kpiChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="export-options">
+                        <h3>Export Options</h3>
+                        <div class="export-buttons">
+                            <button class="btn btn--outline" onclick="exportToCSV()">Export to CSV</button>
+                            <button class="btn btn--outline" onclick="exportToExcel()">Export to Excel</button>
+                            <button class="btn btn--outline" onclick="exportToPDF()">Export to PDF</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="dashboard-footer">
+            <p>Copyright © DigiFacility Team – DPH_CoE</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
